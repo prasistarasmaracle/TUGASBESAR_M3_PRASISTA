@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\AlamatController;
+use App\Models\Pelanggan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,18 +25,22 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 
-    // Admin dan Staff bisa melihat, menambah, dan mengedit pelanggan
     Route::resource('pelanggan', PelangganController::class)
         ->except(['destroy']);
 
-    // Hanya Admin yang boleh menghapus pelanggan
     Route::delete('/pelanggan/{pelanggan}',
         [PelangganController::class, 'destroy'])
         ->middleware('role:admin')
         ->name('pelanggan.destroy');
 
-    // Modul alamat tetap bisa diakses pengguna yang sudah login
     Route::resource('alamat', AlamatController::class);
 });
 
 require __DIR__.'/auth.php';
+
+Route::get('/api/pelanggan', function () {
+    return response()->json([
+        'status' => 'success',
+        'total_pelanggan' => Pelanggan::count()
+    ]);
+});
